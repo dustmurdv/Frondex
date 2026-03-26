@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тестирование Frondex API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .api-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .api-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e8;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .error {
+            background: #ffe8e8;
+            border-left-color: #dc3545;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e1e5e9;
+        }
+
+        .project-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .project-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-development {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .technologies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .tech-tag {
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .code-preview {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #666;
+            max-height: 100px;
+            overflow: hidden;
+        }
+
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-edit:hover, .btn-delete:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Тестирование Frondex API</h1>
+
+        <!-- Создание проекта -->
+        <div class="api-section">
+            <h2>➕ Создать новый проект</h2>
+            <form id="createProjectForm">
+                <div class="form-group">
+                    <label for="title">Название проекта:</label>
+                    <input type="text" id="title" required placeholder="Введите название проекта">
+                </div>
+                <div class="form-group">
+                    <label for="description">Описание:</label>
+                    <textarea id="description" placeholder="Описание проекта"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="status">Статус:</label>
+                    <select id="status">
+                        <option value="В разработке">В разработке</option>
+                        <option value="Завершен">Завершен</option>
+                        <option value="Приостановлен">Приостановлен</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="technologies">Технологии (через запятую):</label>
+                    <input type="text" id="technologies" placeholder="HTML, CSS, JavaScript">
+                </div>
+                <div class="form-group">
+                    <label for="imagePath">Путь к изображению:</label>
+                    <input type="text" id="imagePath" placeholder="images/project.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="htmlCode">HTML код:</label>
+                    <textarea id="htmlCode" placeholder="<!DOCTYPE html>..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="cssCode">CSS код:</label>
+                    <textarea id="cssCode" placeholder="body { ... }"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="jsCode">JavaScript код:</label>
+                    <textarea id="jsCode" placeholder="console.log('Hello');"></textarea>
+                </div>
+                <button type="submit">Создать проект</button>
+            </form>
+            <div id="createResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- Получение проектов -->
+        <div class="api-section">
+            <h2>📋 Получить все проекты</h2>
+            <button onclick="getProjects()">Загрузить проекты</button>
+            <div id="projectsResponse" class="response" style="display: none;"></div>
+            <div id="projectsGrid" class="projects-grid"></div>
+        </div>
+
+        <!-- Обновление кодов -->
+        <div class="api-section">
+            <h2>✏️ Обновить коды проекта</h2>
+            <form id="updateCodesForm">
+                <div class="form-group">
+                    <label for="projectId">ID проекта:</label>
+                    <input type="number" id="projectId" required placeholder="1">
+                </div>
+                <div class="form-group">
+                    <label for="updateHtmlCode">HTML код:</label>
+                    <textarea id="updateHtmlCode" placeholder="<!DOCTYPE html>..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="updateCssCode">CSS код:</label>
+                    <textarea id="updateCssCode" placeholder="body { ... }"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="updateJsCode">JavaScript код:</label>
+                    <textarea id="updateJsCode" placeholder="console.log('Hello');"></textarea>
+                </div>
+                <button type="submit">Обновить коды</button>
+            </form>
+            <div id="updateResponse" class="response" style="display: none;"></div>
+        </div>
+
+        <!-- Удаление проекта -->
+        <div class="api-section">
+            <h2>🗑️ Удалить проект</h2>
+            <form id="deleteProjectForm">
+                <div class="form-group">
+                    <label for="deleteProjectId">ID проекта:</label>
+                    <input type="number" id="deleteProjectId" required placeholder="1">
+                </div>
+                <button type="submit">Удалить проект</button>
+            </form>
+            <div id="deleteResponse" class="response" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        // Создание проекта
+        document.getElementById('createProjectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                status: document.getElementById('status').value,
+                technologies: document.getElementById('technologies').value.split(',').map(t => t.trim()).filter(t => t),
+                image_path: document.getElementById('imagePath').value,
+                codes: {
+                    html: document.getElementById('htmlCode').value,
+                    css: document.getElementById('cssCode').value,
+                    javascript: document.getElementById('jsCode').value
+                }
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/projects`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                showResponse('createResponse', result, response.ok);
+                
+                if (response.ok) {
+                    document.getElementById('createProjectForm').reset();
+                    getProjects(); // Обновляем список проектов
+                }
+            } catch (error) {
+                showResponse('createResponse', { error: error.message }, false);
+            }
+        });
+
+        // Получение проектов
+        async function getProjects() {
+            try {
+                const response = await fetch(`${API_BASE}/projects`);
+                const projects = await response.json();
+                
+                showResponse('projectsResponse', projects, response.ok);
+                displayProjects(projects);
+            } catch (error) {
+                showResponse('projectsResponse', { error: error.message }, false);
+            }
+        }
+
+        // Отображение проектов
+        function displayProjects(projects) {
+            const grid = document.getElementById('projectsGrid');
+            grid.innerHTML = '';
+
+            projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                
+                const statusClass = project.status === 'Завершен' ? 'status-completed' : 'status-development';
+                
+                card.innerHTML = `
+                    <h3>${project.title}</h3>
+                    <span class="project-status ${statusClass}">${project.status}</span>
+                    <p>${project.description}</p>
+                    <div class="technologies">
+                        ${project.technologies.map(tech => `<span class="tech-tag">${tech}</span>`).join('')}
+                    </div>
+                    <div class="code-preview">
+                        HTML: ${project.codes.html.substring(0, 50)}...
+                        CSS: ${project.codes.css.substring(0, 50)}...
+                        JS: ${project.codes.javascript.substring(0, 50)}...
+                    </div>
+                    <div class="actions">
+                        <button class="btn-edit" onclick="editProject(${project.id})">✏️ Редактировать</button>
+                        <button class="btn-delete" onclick="deleteProject(${project.id})">🗑️ Удалить</button>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Обновление кодов
+        document.getElementById('updateCodesForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const projectId = document.getElementById('projectId').value;
+            const codes = {
+                html: document.getElementById('updateHtmlCode').value,
+                css: document.getElementById('updateCssCode').value,
+                javascript: document.getElementById('updateJsCode').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/projects/${projectId}/codes`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(codes)
+                });
+
+                const result = await response.json();
+                showResponse('updateResponse', result, response.ok);
+                
+                if (response.ok) {
+                    document.getElementById('updateCodesForm').reset();
+                    getProjects(); // Обновляем список проектов
+                }
+            } catch (error) {
+                showResponse('updateResponse', { error: error.message }, false);
+            }
+        });
+
+        // Удаление проекта
+        document.getElementById('deleteProjectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const projectId = document.getElementById('deleteProjectId').value;
+
+            if (confirm(`Вы уверены, что хотите удалить проект с ID ${projectId}?`)) {
+                try {
+                    const response = await fetch(`${API_BASE}/projects/${projectId}`, {
+                        method: 'DELETE'
+                    });
+
+                    const result = await response.json();
+                    showResponse('deleteResponse', result, response.ok);
+                    
+                    if (response.ok) {
+                        document.getElementById('deleteProjectForm').reset();
+                        getProjects(); // Обновляем список проектов
+                    }
+                } catch (error) {
+                    showResponse('deleteResponse', { error: error.message }, false);
+                }
+            }
+        });
+
+        // Редактирование проекта
+        function editProject(projectId) {
+            document.getElementById('projectId').value = projectId;
+            document.getElementById('updateCodesForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Удаление проекта
+        function deleteProject(projectId) {
+            if (confirm(`Вы уверены, что хотите удалить проект с ID ${projectId}?`)) {
+                fetch(`${API_BASE}/projects/${projectId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(result => {
+                    alert(result.message || 'Проект удален');
+                    getProjects();
+                })
+                .catch(error => {
+                    alert('Ошибка: ' + error.message);
+                });
+            }
+        }
+
+        // Показать ответ
+        function showResponse(elementId, data, isSuccess) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(data, null, 2);
+            element.className = `response ${isSuccess ? '' : 'error'}`;
+            element.style.display = 'block';
+        }
+
+        // Автозагрузка проектов при загрузке страницы
+        window.addEventListener('load', () => {
+            // Проверяем, доступен ли сервер
+            fetch(`${API_BASE}/projects`)
+                .then(() => getProjects())
+                .catch(() => {
+                    document.getElementById('projectsResponse').innerHTML = 
+                        '⚠️ Сервер не доступен. Убедитесь, что backend запущен на порту 3000.';
+                    document.getElementById('projectsResponse').style.display = 'block';
+                });
+        });
+    </script>
+</body>
+</html>

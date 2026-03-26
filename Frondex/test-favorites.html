@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест избранного</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .favorite-heart {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .favorite-heart:hover {
+            transform: scale(1.1);
+        }
+        
+        .favorite-heart.active {
+            color: #ef4444 !important;
+            animation: heartBeat 0.6s ease-in-out;
+        }
+        
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-3xl font-bold mb-8">Тест функционала избранного</h1>
+    
+    <!-- Test Card -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden max-w-sm">
+        <div class="p-6">
+            <div class="flex justify-between items-start mb-3">
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">HTML</span>
+                <div class="flex space-x-2">
+                    <button class="favorite-heart text-gray-400 hover:text-red-500 transition-colors" 
+                            data-lesson-id="test-lesson"
+                            data-title="Тестовый урок"
+                            data-category="HTML"
+                            data-description="Описание тестового урока"
+                            data-date="01.01.2025"
+                            title="Добавить в избранное">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Тестовый урок</h3>
+            <p class="text-gray-600 mb-4">Описание тестового урока</p>
+        </div>
+    </div>
+    
+    <!-- Debug info -->
+    <div class="mt-8 p-4 bg-gray-200 rounded">
+        <h3 class="font-bold mb-2">Отладочная информация:</h3>
+        <button onclick="checkFavorites()" class="bg-blue-500 text-white px-4 py-2 rounded mr-2">Проверить избранное</button>
+        <button onclick="clearFavorites()" class="bg-red-500 text-white px-4 py-2 rounded mr-2">Очистить избранное</button>
+        <button onclick="testClick()" class="bg-green-500 text-white px-4 py-2 rounded">Тест клика</button>
+        <div id="debug-output" class="mt-4 p-2 bg-white rounded"></div>
+    </div>
+
+    <script>
+        // Favorites management
+        class FavoritesManager {
+            constructor() {
+                this.favorites = this.loadFavorites();
+                this.init();
+                console.log('FavoritesManager инициализирован:', this);
+            }
+
+            init() {
+                this.updateHeartIcons();
+                this.bindEvents();
+                console.log('FavoritesManager инициализирован');
+            }
+
+            loadFavorites() {
+                const saved = localStorage.getItem('frondex_favorites');
+                console.log('Загружены избранные:', saved);
+                return saved ? JSON.parse(saved) : [];
+            }
+
+            saveFavorites() {
+                localStorage.setItem('frondex_favorites', JSON.stringify(this.favorites));
+                console.log('Сохранены избранные:', this.favorites);
+            }
+
+            addToFavorites(lesson) {
+                if (!this.favorites.find(f => f.id === lesson.id)) {
+                    this.favorites.push(lesson);
+                    this.saveFavorites();
+                    this.updateHeartIcons();
+                    this.showNotification('Урок добавлен в избранное!', 'success');
+                    console.log('Добавлен в избранное:', lesson);
+                }
+            }
+
+            removeFromFavorites(lessonId) {
+                this.favorites = this.favorites.filter(f => f.id !== lessonId);
+                this.saveFavorites();
+                this.updateHeartIcons();
+                this.showNotification('Урок убран из избранного', 'info');
+                console.log('Убран из избранного:', lessonId);
+            }
+
+            isFavorite(lessonId) {
+                return this.favorites.some(f => f.id === lessonId);
+            }
+
+            updateHeartIcons() {
+                document.querySelectorAll('.favorite-heart').forEach(heart => {
+                    const lessonId = heart.dataset.lessonId;
+                    const icon = heart.querySelector('i');
+                    
+                    if (this.isFavorite(lessonId)) {
+                        heart.classList.add('text-red-500');
+                        heart.classList.remove('text-gray-400');
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        heart.title = 'Убрать из избранного';
+                    } else {
+                        heart.classList.remove('text-red-500');
+                        heart.classList.add('text-gray-400');
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        heart.title = 'Добавить в избранное';
+                    }
+                });
+                console.log('Обновлены иконки сердечек');
+            }
+
+            bindEvents() {
+                document.addEventListener('click', (e) => {
+                    console.log('Клик по элементу:', e.target);
+                    if (e.target.closest('.favorite-heart')) {
+                        console.log('Клик по сердечку!');
+                        const heart = e.target.closest('.favorite-heart');
+                        const lessonId = heart.dataset.lessonId;
+                        
+                        console.log('ID урока:', lessonId);
+                        console.log('Данные сердечка:', heart.dataset);
+                        
+                        if (this.isFavorite(lessonId)) {
+                            this.removeFromFavorites(lessonId);
+                        } else {
+                            const lesson = {
+                                id: lessonId,
+                                title: heart.dataset.title,
+                                category: heart.dataset.category,
+                                description: heart.dataset.description,
+                                date: heart.dataset.date
+                            };
+                            this.addToFavorites(lesson);
+                        }
+                    }
+                });
+                console.log('События привязаны');
+            }
+
+            showNotification(message, type = 'info') {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transition-all duration-300 transform translate-x-full`;
+                
+                // Set colors based on type
+                switch(type) {
+                    case 'success':
+                        notification.className += ' bg-green-500 text-white';
+                        break;
+                    case 'error':
+                        notification.className += ' bg-red-500 text-white';
+                        break;
+                    default:
+                        notification.className += ' bg-blue-500 text-white';
+                }
+                
+                notification.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Animate in
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full');
+                }, 100);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+        }
+
+        // Debug functions
+        function checkFavorites() {
+            const favorites = JSON.parse(localStorage.getItem('frondex_favorites') || '[]');
+            document.getElementById('debug-output').innerHTML = `
+                <strong>Избранное:</strong><br>
+                ${favorites.length > 0 ? JSON.stringify(favorites, null, 2) : 'Пусто'}
+            `;
+            console.log('Текущее избранное:', favorites);
+        }
+
+        function clearFavorites() {
+            localStorage.removeItem('frondex_favorites');
+            window.favoritesManager.favorites = [];
+            window.favoritesManager.updateHeartIcons();
+            document.getElementById('debug-output').innerHTML = 'Избранное очищено';
+            console.log('Избранное очищено');
+        }
+
+        function testClick() {
+            const heart = document.querySelector('.favorite-heart');
+            heart.click();
+            console.log('Программный клик выполнен');
+        }
+
+        // Initialize favorites manager when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM загружен, инициализируем FavoritesManager...');
+            window.favoritesManager = new FavoritesManager();
+            console.log('FavoritesManager создан:', window.favoritesManager);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Избранное - Фрондекс</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="images/logo.jpg">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .favorite-heart {
+            transition: all 0.3s ease;
+        }
+        .favorite-heart:hover {
+            transform: scale(1.1);
+        }
+        .favorite-heart.active {
+            color: #ef4444;
+            animation: heartBeat 0.6s ease-in-out;
+        }
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4 ml-0 md:ml-8">
+                    <a href="index.html" class="text-2xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
+                        <i class="fas fa-code mr-2"></i>Фрондекс
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4 mr-0 md:mr-8">
+                    <a href="index.html" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                        <i class="fas fa-home mr-2"></i>Главная
+                    </a>
+                    <a href="profile.html" class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                        <i class="fas fa-user mr-2"></i>Профиль
+                    </a>
+                    <a href="favorites.html" class="px-4 py-2 text-primary-600 dark:text-primary-400 font-medium">
+                        <i class="fas fa-heart mr-2"></i>Избранное
+                    </a>
+                    <!-- Dark Mode Toggle -->
+                    <button id="theme-toggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Page Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary-600 to-purple-600 bg-clip-text text-transparent">
+                <i class="fas fa-heart mr-4"></i>Избранные уроки
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                Здесь собраны все уроки, которые вы добавили в избранное для быстрого доступа
+            </p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg text-center">
+                <div class="text-3xl text-primary-600 mb-2">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Всего избранных</h3>
+                <p class="text-3xl font-bold text-primary-600" id="total-favorites">0</p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg text-center">
+                <div class="text-3xl text-green-600 mb-2">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Изучено</h3>
+                <p class="text-3xl font-bold text-green-600" id="completed-lessons">0</p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg text-center">
+                <div class="text-3xl text-blue-600 mb-2">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">В процессе</h3>
+                <p class="text-3xl font-bold text-blue-600" id="in-progress-lessons">0</p>
+            </div>
+        </div>
+
+        <!-- Categories Filter -->
+        <div class="mb-8 ml-8">
+            <h3 class="text-xl font-semibold mb-4">Фильтр по категориям</h3>
+            <div class="flex flex-wrap gap-2" id="category-filters">
+                <button class="px-4 py-2 bg-primary-600 text-white rounded-full font-medium category-filter active" data-category="all">
+                    Все
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="HTML">
+                    HTML
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="JavaScript">
+                    JavaScript
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="React">
+                    React
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="CSS">
+                    CSS
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="Python">
+                    Python
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="Git">
+                    Git
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="Node.js">
+                    Node.js
+                </button>
+                <button class="px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-primary-100 dark:hover:bg-gray-600 category-filter" data-category="Databases">
+                    Databases
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="text-center py-16 hidden">
+            <div class="text-6xl text-gray-300 dark:text-gray-600 mb-4">
+                <i class="fas fa-heart-broken"></i>
+            </div>
+            <h3 class="text-2xl font-semibold mb-4 text-gray-600 dark:text-gray-400">У вас пока нет избранных уроков</h3>
+            <p class="text-gray-500 dark:text-gray-500 mb-8 max-w-md mx-auto">
+                Добавляйте уроки в избранное, нажимая на сердечко в карточке урока на главной странице
+            </p>
+            <a href="index.html" class="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>Перейти к урокам
+            </a>
+        </div>
+
+        <!-- Favorites Grid -->
+        <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Favorites will be loaded here dynamically -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 mt-16">
+        <div class="container mx-auto px-4 py-8">
+            <div class="text-center text-gray-600 dark:text-gray-400">
+                <p>&copy; 2025 Фрондекс</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lesson Modal -->
+    <div id="lesson-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+                <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+                    <div>
+                        <h2 id="modal-title" class="text-2xl font-bold text-gray-900 dark:text-white"></h2>
+                        <p id="modal-category" class="text-sm text-gray-500 dark:text-gray-400 mt-1"></p>
+                    </div>
+                    <button id="close-modal" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-2xl">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+                    <div id="modal-content" class="prose prose-lg max-w-none dark:prose-invert">
+                        <!-- Content will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Favorites management
+        class FavoritesManager {
+            constructor() {
+                this.favorites = this.loadFavorites();
+                this.currentFilter = 'all';
+                this.init();
+            }
+
+            init() {
+                this.renderFavorites();
+                this.updateStats();
+                this.bindEvents();
+            }
+
+            loadFavorites() {
+                const saved = localStorage.getItem('frondex_favorites');
+                return saved ? JSON.parse(saved) : [];
+            }
+
+            saveFavorites() {
+                localStorage.setItem('frondex_favorites', JSON.stringify(this.favorites));
+            }
+
+            addToFavorites(lesson) {
+                if (!this.favorites.find(f => f.id === lesson.id)) {
+                    this.favorites.push(lesson);
+                    this.saveFavorites();
+                    this.renderFavorites();
+                    this.updateStats();
+                }
+            }
+
+            removeFromFavorites(lessonId) {
+                this.favorites = this.favorites.filter(f => f.id !== lessonId);
+                this.saveFavorites();
+                this.renderFavorites();
+                this.updateStats();
+            }
+
+            isFavorite(lessonId) {
+                return this.favorites.some(f => f.id === lessonId);
+            }
+
+            getFilteredFavorites() {
+                if (this.currentFilter === 'all') {
+                    return this.favorites;
+                }
+                return this.favorites.filter(f => f.category === this.currentFilter);
+            }
+
+            renderFavorites() {
+                const grid = document.getElementById('favorites-grid');
+                const emptyState = document.getElementById('empty-state');
+                const filteredFavorites = this.getFilteredFavorites();
+
+                if (filteredFavorites.length === 0) {
+                    grid.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                grid.innerHTML = filteredFavorites.map(lesson => this.createLessonCard(lesson)).join('');
+            }
+
+            createLessonCard(lesson) {
+                return `
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden card-hover" data-category="${lesson.category}">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 text-xs font-medium rounded-full">${lesson.category}</span>
+                                <div class="flex space-x-2">
+                                    <button class="favorite-heart active text-red-500 hover:text-red-600" onclick="favoritesManager.removeFromFavorites('${lesson.id}')" title="Убрать из избранного">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">${lesson.title}</h3>
+                            <p class="text-gray-600 dark:text-gray-300 mb-4">${lesson.description}</p>
+                            <div class="flex justify-between items-center text-sm text-gray-500">
+                                <span>Обновлено: ${lesson.date}</span>
+                                <button class="text-primary-600 dark:text-primary-400 hover:underline open-lesson-btn" 
+                                        data-lesson-id="${lesson.id}"
+                                        data-title="${lesson.title}"
+                                        data-category="${lesson.category}">
+                                    Открыть
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            updateStats() {
+                document.getElementById('total-favorites').textContent = this.favorites.length;
+                document.getElementById('completed-lessons').textContent = '0';
+                document.getElementById('in-progress-lessons').textContent = this.favorites.length;
+            }
+
+            openLessonModal(lessonId, title, category) {
+                // Загружаем содержимое урока из localStorage или показываем заглушку
+                const modal = document.getElementById('lesson-modal');
+                const modalTitle = document.getElementById('modal-title');
+                const modalCategory = document.getElementById('modal-category');
+                const modalContent = document.getElementById('modal-content');
+
+                modalTitle.textContent = title;
+                modalCategory.textContent = category;
+
+                // Пытаемся загрузить содержимое урока
+                const lessonContent = this.getLessonContent(lessonId);
+                modalContent.innerHTML = lessonContent;
+
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            closeLessonModal() {
+                const modal = document.getElementById('lesson-modal');
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+
+            getLessonContent(lessonId) {
+                // Здесь можно добавить логику загрузки содержимого урока
+                // Пока возвращаем заглушку
+                return `
+                    <div class="text-center py-8">
+                        <div class="text-6xl text-gray-300 dark:text-gray-600 mb-4">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-4 text-gray-600 dark:text-gray-400">
+                            Содержимое урока
+                        </h3>
+                        <p class="text-gray-500 dark:text-gray-500">
+                            Для просмотра полного содержимого урока перейдите на главную страницу.
+                        </p>
+                        <a href="index.html" class="inline-block mt-4 bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                            <i class="fas fa-arrow-left mr-2"></i>Перейти к урокам
+                        </a>
+                    </div>
+                `;
+            }
+
+            bindEvents() {
+                // Category filters
+                document.querySelectorAll('.category-filter').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.category-filter').forEach(b => b.classList.remove('active', 'bg-primary-600', 'text-white'));
+                        e.target.classList.add('active', 'bg-primary-600', 'text-white');
+                        this.currentFilter = e.target.dataset.category;
+                        this.renderFavorites();
+                    });
+                });
+
+                // Modal events
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.open-lesson-btn')) {
+                        const btn = e.target.closest('.open-lesson-btn');
+                        const lessonId = btn.dataset.lessonId;
+                        const title = btn.dataset.title;
+                        const category = btn.dataset.category;
+                        this.openLessonModal(lessonId, title, category);
+                    }
+                });
+
+                // Close modal
+                document.getElementById('close-modal').addEventListener('click', () => {
+                    this.closeLessonModal();
+                });
+
+                // Close modal on backdrop click
+                document.getElementById('lesson-modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'lesson-modal') {
+                        this.closeLessonModal();
+                    }
+                });
+
+                // Close modal on Escape key
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        this.closeLessonModal();
+                    }
+                });
+            }
+        }
+
+        // Initialize favorites manager
+        const favoritesManager = new FavoritesManager();
+
+        // Проверяем, есть ли избранные уроки
+        if (favoritesManager.favorites.length === 0) {
+            // Показываем пустое состояние
+            document.getElementById('empty-state').classList.remove('hidden');
+            document.getElementById('favorites-grid').innerHTML = '';
+        } else {
+            // Скрываем пустое состояние и показываем уроки
+            document.getElementById('empty-state').classList.add('hidden');
+            favoritesManager.renderFavorites();
+        }
+
+        // Dark Mode Toggle Functionality
+        function initThemeToggle() {
+            const themeToggle = document.getElementById('theme-toggle');
+            
+            // Check for saved theme preference or default to 'light'
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            
+            // Apply the saved theme
+            if (currentTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            
+            // Toggle theme function
+            function toggleTheme() {
+                const isDark = document.documentElement.classList.contains('dark');
+                
+                if (isDark) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                }
+            }
+            
+            // Add event listener
+            if (themeToggle) {
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+        }
+        
+        // Initialize theme toggle when DOM is loaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initThemeToggle);
+        } else {
+            initThemeToggle();
+        }
+    </script>
+</body>
+</html>

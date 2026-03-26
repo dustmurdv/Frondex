@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Минимальный тест избранного</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-3xl font-bold mb-8">Минимальный тест избранного</h1>
+    
+    <!-- Test Card -->
+    <div class="bg-white rounded-xl shadow-md overflow-hidden max-w-sm mb-8">
+        <div class="p-6">
+            <div class="flex justify-between items-start mb-3">
+                <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">HTML</span>
+                <div class="flex space-x-2">
+                    <button id="heart-btn" class="text-gray-400 hover:text-red-500 transition-colors" 
+                            data-lesson-id="test-lesson"
+                            data-title="Тестовый урок"
+                            data-category="HTML"
+                            data-description="Описание тестового урока"
+                            data-date="01.01.2025">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+            <h3 class="text-xl font-semibold mb-2">Тестовый урок</h3>
+            <p class="text-gray-600 mb-4">Описание тестового урока</p>
+        </div>
+    </div>
+    
+    <!-- Test Buttons -->
+    <div class="space-y-4">
+        <button onclick="testClick()" class="bg-blue-500 text-white px-4 py-2 rounded">
+            Тест клика по сердечку
+        </button>
+        
+        <button onclick="checkStorage()" class="bg-green-500 text-white px-4 py-2 rounded">
+            Проверить localStorage
+        </button>
+        
+        <button onclick="clearStorage()" class="bg-red-500 text-white px-4 py-2 rounded">
+            Очистить localStorage
+        </button>
+        
+        <button onclick="goToFavorites()" class="bg-purple-500 text-white px-4 py-2 rounded">
+            Перейти к избранному
+        </button>
+    </div>
+    
+    <!-- Output -->
+    <div id="output" class="mt-8 p-4 bg-white rounded shadow"></div>
+
+    <script>
+        console.log('🚀 Скрипт загружен');
+        
+        function testClick() {
+            console.log('🧪 Тест клика по сердечку');
+            const heartBtn = document.getElementById('heart-btn');
+            console.log('Найдена кнопка сердечка:', heartBtn);
+            
+            if (heartBtn) {
+                console.log('Кликаем по сердечку...');
+                heartBtn.click();
+            } else {
+                console.log('❌ Кнопка сердечка не найдена!');
+            }
+        }
+        
+        function checkStorage() {
+            console.log('🔍 Проверка localStorage');
+            const favorites = localStorage.getItem('frondex_favorites');
+            console.log('Избранное в localStorage:', favorites);
+            
+            if (favorites) {
+                try {
+                    const parsed = JSON.parse(favorites);
+                    document.getElementById('output').innerHTML = `
+                        <strong>Избранное найдено (${parsed.length} уроков):</strong><br>
+                        <pre>${JSON.stringify(parsed, null, 2)}</pre>
+                    `;
+                } catch (error) {
+                    document.getElementById('output').innerHTML = `Ошибка парсинга: ${error.message}`;
+                }
+            } else {
+                document.getElementById('output').innerHTML = 'localStorage пуст';
+            }
+        }
+        
+        function clearStorage() {
+            console.log('🗑️ Очистка localStorage');
+            localStorage.removeItem('frondex_favorites');
+            document.getElementById('output').innerHTML = 'localStorage очищен';
+            console.log('✅ localStorage очищен');
+        }
+        
+        function goToFavorites() {
+            console.log('🔗 Переход к избранному');
+            window.open('favorites.html', '_blank');
+        }
+        
+        // Простой обработчик клика по сердечку
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📱 DOM готов');
+            
+            const heartBtn = document.getElementById('heart-btn');
+            console.log('Найдена кнопка сердечка:', heartBtn);
+            
+            if (heartBtn) {
+                heartBtn.addEventListener('click', function() {
+                    console.log('💖 Клик по сердечку!');
+                    
+                    const icon = this.querySelector('i');
+                    const lessonId = this.dataset.lessonId;
+                    
+                    console.log('ID урока:', lessonId);
+                    console.log('Текущая иконка:', icon.className);
+                    
+                    if (icon.classList.contains('far')) {
+                        // Добавляем в избранное
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        this.classList.remove('text-gray-400');
+                        this.classList.add('text-red-500');
+                        console.log('✅ Добавлено в избранное');
+                        
+                        // Сохраняем в localStorage
+                        const lesson = {
+                            id: lessonId,
+                            title: this.dataset.title,
+                            category: this.dataset.category,
+                            description: this.dataset.description,
+                            date: this.dataset.date
+                        };
+                        
+                        const currentFavorites = JSON.parse(localStorage.getItem('frondex_favorites') || '[]');
+                        if (!currentFavorites.find(f => f.id === lessonId)) {
+                            currentFavorites.push(lesson);
+                            localStorage.setItem('frondex_favorites', JSON.stringify(currentFavorites));
+                            console.log('💾 Сохранено в localStorage');
+                        }
+                        
+                        document.getElementById('output').innerHTML = 'Урок добавлен в избранное!';
+                        
+                    } else {
+                        // Убираем из избранного
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        this.classList.remove('text-red-500');
+                        this.classList.add('text-gray-400');
+                        console.log('❌ Убрано из избранного');
+                        
+                        // Удаляем из localStorage
+                        const currentFavorites = JSON.parse(localStorage.getItem('frondex_favorites') || '[]');
+                        const filteredFavorites = currentFavorites.filter(f => f.id !== lessonId);
+                        localStorage.setItem('frondex_favorites', JSON.stringify(filteredFavorites));
+                        console.log('🗑️ Удалено из localStorage');
+                        
+                        document.getElementById('output').innerHTML = 'Урок убран из избранного!';
+                    }
+                });
+                
+                console.log('✅ Событие клика привязано к сердечку');
+            } else {
+                console.log('❌ Кнопка сердечка не найдена!');
+            }
+            
+            // Проверяем сохраненное состояние
+            const saved = localStorage.getItem('frondex_favorites');
+            if (saved) {
+                try {
+                    const favorites = JSON.parse(saved);
+                    if (favorites.find(f => f.id === 'test-lesson')) {
+                        console.log('🔄 Восстанавливаем состояние избранного');
+                        const icon = heartBtn.querySelector('i');
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        heartBtn.classList.remove('text-gray-400');
+                        heartBtn.classList.add('text-red-500');
+                    }
+                } catch (error) {
+                    console.error('Ошибка восстановления состояния:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

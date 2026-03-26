@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Демо: Сохранение уроков</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .demo-card {
+            transition: all 0.3s ease;
+        }
+        .demo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-4xl font-bold text-center mb-8 text-gray-800">
+            <i class="fas fa-graduation-cap mr-3 text-blue-600"></i>
+            Демонстрация сохранения уроков
+        </h1>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">
+                <i class="fas fa-info-circle mr-2 text-blue-500"></i>
+                Как это работает
+            </h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-lg font-medium mb-2 text-green-600">
+                        <i class="fas fa-plus-circle mr-2"></i>
+                        Добавление урока
+                    </h3>
+                    <ul class="text-gray-600 space-y-1">
+                        <li>• Заполните форму ниже</li>
+                        <li>• Урок сохраняется в localStorage</li>
+                        <li>• Карточка появляется на странице</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-medium mb-2 text-purple-600">
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        Персистентность
+                    </h3>
+                    <ul class="text-gray-600 space-y-1">
+                        <li>• Уроки сохраняются при обновлении</li>
+                        <li>• Данные не теряются</li>
+                        <li>• Автоматическая загрузка при входе</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Форма добавления урока -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">
+                <i class="fas fa-plus mr-2 text-green-500"></i>
+                Добавить новый урок
+            </h2>
+            <form id="lesson-form" class="space-y-4">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Название урока *
+                        </label>
+                        <input type="text" id="lesson-title" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="Например: Основы JavaScript">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Категория *
+                        </label>
+                        <select id="lesson-category" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Выберите категорию</option>
+                            <option value="HTML">HTML</option>
+                            <option value="CSS">CSS</option>
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="React">React</option>
+                            <option value="Node.js">Node.js</option>
+                            <option value="Python">Python</option>
+                            <option value="TypeScript">TypeScript</option>
+                            <option value="Vue.js">Vue.js</option>
+                            <option value="Testing">Testing</option>
+                            <option value="Other">Другое</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Описание *
+                    </label>
+                    <textarea id="lesson-description" required rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="Краткое описание урока..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Содержимое урока
+                    </label>
+                    <textarea id="lesson-content" rows="4"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              placeholder="Подробное содержимое урока..."></textarea>
+                </div>
+                <button type="submit" 
+                        class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors duration-200">
+                    <i class="fas fa-save mr-2"></i>
+                    Сохранить урок
+                </button>
+            </form>
+        </div>
+        
+        <!-- Управление -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">
+                <i class="fas fa-cogs mr-2 text-orange-500"></i>
+                Управление
+            </h2>
+            <div class="flex flex-wrap gap-4">
+                <button onclick="checkStorage()" 
+                        class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors">
+                    <i class="fas fa-search mr-2"></i>
+                    Проверить localStorage
+                </button>
+                <button onclick="clearAllLessons()" 
+                        class="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition-colors">
+                    <i class="fas fa-trash mr-2"></i>
+                    Очистить все уроки
+                </button>
+                <button onclick="reloadPage()" 
+                        class="bg-purple-500 text-white px-4 py-2 rounded-md hover:bg-purple-600 transition-colors">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Обновить страницу
+                </button>
+            </div>
+        </div>
+        
+        <!-- Сохраненные уроки -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">
+                <i class="fas fa-book mr-2 text-indigo-500"></i>
+                Сохраненные уроки
+                <span id="lessons-count" class="text-sm font-normal text-gray-500 ml-2">(0)</span>
+            </h2>
+            <div id="lessons-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Уроки будут добавлены сюда динамически -->
+            </div>
+            <div id="no-lessons" class="text-center py-8 text-gray-500 hidden">
+                <i class="fas fa-book-open text-4xl mb-4"></i>
+                <p>Пока нет сохраненных уроков</p>
+                <p class="text-sm">Добавьте первый урок с помощью формы выше</p>
+            </div>
+        </div>
+        
+        <!-- Вывод информации -->
+        <div id="output" class="mt-8"></div>
+    </div>
+
+    <script>
+        // Категории с цветами
+        const categoryColors = {
+            'HTML': 'bg-red-100 text-red-800',
+            'CSS': 'bg-blue-100 text-blue-800',
+            'JavaScript': 'bg-green-100 text-green-800',
+            'React': 'bg-yellow-100 text-yellow-800',
+            'Node.js': 'bg-purple-100 text-purple-800',
+            'Python': 'bg-indigo-100 text-indigo-800',
+            'TypeScript': 'bg-cyan-100 text-cyan-800',
+            'Vue.js': 'bg-emerald-100 text-emerald-800',
+            'Testing': 'bg-amber-100 text-amber-800',
+            'Other': 'bg-gray-100 text-gray-800'
+        };
+        
+        // Обработка формы
+        document.getElementById('lesson-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const lessonData = {
+                id: Date.now(),
+                title: document.getElementById('lesson-title').value,
+                category: document.getElementById('lesson-category').value,
+                description: document.getElementById('lesson-description').value,
+                content: document.getElementById('lesson-content').value,
+                date: new Date().toLocaleDateString('ru-RU')
+            };
+            
+            // Сохраняем в localStorage
+            let lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+            lessons.push(lessonData);
+            localStorage.setItem('frondex-lessons', JSON.stringify(lessons));
+            
+            // Добавляем карточку на страницу
+            addLessonCard(lessonData);
+            
+            // Очищаем форму
+            this.reset();
+            
+            // Показываем уведомление
+            showNotification('Урок успешно добавлен и сохранен!', 'success');
+        });
+        
+        // Функция добавления карточки урока
+        function addLessonCard(lessonData) {
+            const container = document.getElementById('lessons-container');
+            const noLessons = document.getElementById('no-lessons');
+            
+            // Скрываем сообщение "нет уроков"
+            noLessons.classList.add('hidden');
+            
+            const lessonCard = document.createElement('div');
+            lessonCard.className = 'demo-card bg-white rounded-lg shadow-md overflow-hidden';
+            lessonCard.setAttribute('data-lesson-id', lessonData.id);
+            
+            const categoryColor = categoryColors[lessonData.category] || categoryColors['Other'];
+            
+            lessonCard.innerHTML = `
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="px-3 py-1 ${categoryColor} text-xs font-medium rounded-full">
+                            ${lessonData.category}
+                        </span>
+                        <div class="flex space-x-2">
+                            <button onclick="editLesson(${lessonData.id})" 
+                                    class="text-blue-400 hover:text-blue-600 transition-colors" 
+                                    title="Редактировать">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteLesson(${lessonData.id})" 
+                                    class="text-red-400 hover:text-red-600 transition-colors" 
+                                    title="Удалить">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 text-gray-800">${lessonData.title}</h3>
+                    <p class="text-gray-600 mb-4">${lessonData.description}</p>
+                    <div class="text-sm text-gray-500 mb-4">
+                        <i class="fas fa-calendar mr-1"></i>
+                        Обновлено: ${lessonData.date}
+                    </div>
+                    ${lessonData.content ? `
+                        <div class="bg-gray-50 rounded p-3 text-sm text-gray-700">
+                            <strong>Содержимое:</strong><br>
+                            ${lessonData.content.substring(0, 100)}${lessonData.content.length > 100 ? '...' : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            container.appendChild(lessonCard);
+            updateLessonsCount();
+        }
+        
+        // Функция удаления урока
+        function deleteLesson(lessonId) {
+            if (confirm('Вы уверены, что хотите удалить этот урок?')) {
+                // Удаляем из localStorage
+                let lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+                lessons = lessons.filter(l => l.id != lessonId);
+                localStorage.setItem('frondex-lessons', JSON.stringify(lessons));
+                
+                // Удаляем карточку со страницы
+                const lessonCard = document.querySelector(`[data-lesson-id="${lessonId}"]`);
+                if (lessonCard) {
+                    lessonCard.remove();
+                }
+                
+                updateLessonsCount();
+                showNotification('Урок удален!', 'info');
+            }
+        }
+        
+        // Функция редактирования урока (заглушка)
+        function editLesson(lessonId) {
+            showNotification('Функция редактирования будет добавлена позже', 'info');
+        }
+        
+        // Функция проверки localStorage
+        function checkStorage() {
+            const lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+            const output = document.getElementById('output');
+            
+            output.innerHTML = `
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-blue-800 mb-2">
+                        <i class="fas fa-database mr-2"></i>
+                        Состояние localStorage
+                    </h3>
+                    <p class="text-blue-700 mb-2">Найдено уроков: <strong>${lessons.length}</strong></p>
+                    <details class="mt-2">
+                        <summary class="cursor-pointer text-blue-600 hover:text-blue-800">
+                            Показать данные JSON
+                        </summary>
+                        <pre class="mt-2 p-3 bg-white rounded text-xs overflow-auto">${JSON.stringify(lessons, null, 2)}</pre>
+                    </details>
+                </div>
+            `;
+        }
+        
+        // Функция очистки всех уроков
+        function clearAllLessons() {
+            if (confirm('Вы уверены, что хотите удалить ВСЕ уроки? Это действие нельзя отменить!')) {
+                localStorage.removeItem('frondex-lessons');
+                document.getElementById('lessons-container').innerHTML = '';
+                updateLessonsCount();
+                showNotification('Все уроки удалены!', 'warning');
+            }
+        }
+        
+        // Функция обновления страницы
+        function reloadPage() {
+            window.location.reload();
+        }
+        
+        // Функция обновления счетчика уроков
+        function updateLessonsCount() {
+            const count = document.querySelectorAll('[data-lesson-id]').length;
+            document.getElementById('lessons-count').textContent = `(${count})`;
+            
+            const noLessons = document.getElementById('no-lessons');
+            if (count === 0) {
+                noLessons.classList.remove('hidden');
+            } else {
+                noLessons.classList.add('hidden');
+            }
+        }
+        
+        // Функция показа уведомлений
+        function showNotification(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-x-full`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i class="fas ${icons[type]}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Анимация появления
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Автоматическое скрытие
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+        
+        // Загружаем сохраненные уроки при загрузке страницы
+        function loadSavedLessons() {
+            const lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+            console.log('Загружаем сохраненные уроки:', lessons.length);
+            
+            lessons.forEach(lesson => {
+                addLessonCard(lesson);
+            });
+            
+            if (lessons.length > 0) {
+                showNotification(`Загружено ${lessons.length} сохраненных уроков!`, 'success');
+            }
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Страница загружена, загружаем сохраненные уроки...');
+            loadSavedLessons();
+        });
+    </script>
+</body>
+</html>

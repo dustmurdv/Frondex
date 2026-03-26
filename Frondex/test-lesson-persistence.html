@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест сохранения уроков</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-3xl font-bold mb-8">Тест сохранения уроков</h1>
+    
+    <!-- Кнопки для тестирования -->
+    <div class="space-y-4 mb-8">
+        <button onclick="addTestLesson()" class="bg-blue-500 text-white px-4 py-2 rounded">
+            Добавить тестовый урок
+        </button>
+        
+        <button onclick="checkSavedLessons()" class="bg-green-500 text-white px-4 py-2 rounded">
+            Проверить сохраненные уроки
+        </button>
+        
+        <button onclick="clearAllLessons()" class="bg-red-500 text-white px-4 py-2 rounded">
+            Очистить все уроки
+        </button>
+        
+        <button onclick="reloadPage()" class="bg-purple-500 text-white px-4 py-2 rounded">
+            Обновить страницу (тест персистентности)
+        </button>
+    </div>
+    
+    <!-- Отображение сохраненных уроков -->
+    <div id="lessons-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Уроки будут добавлены сюда динамически -->
+    </div>
+    
+    <!-- Вывод информации -->
+    <div id="output" class="mt-8 p-4 bg-white rounded shadow"></div>
+
+    <script>
+        // Функция для добавления тестового урока
+        function addTestLesson() {
+            const lessonData = {
+                id: Date.now(),
+                title: `Тестовый урок ${new Date().toLocaleTimeString()}`,
+                category: 'JavaScript',
+                description: 'Описание тестового урока для проверки сохранения',
+                content: 'Содержимое урока...',
+                date: new Date().toLocaleDateString('ru-RU')
+            };
+            
+            // Получаем существующие уроки
+            let lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+            lessons.push(lessonData);
+            localStorage.setItem('frondex-lessons', JSON.stringify(lessons));
+            
+            // Добавляем карточку на страницу
+            addLessonCard(lessonData);
+            
+            document.getElementById('output').innerHTML = `
+                <div class="text-green-600">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    Урок "${lessonData.title}" добавлен и сохранен!
+                </div>
+            `;
+        }
+        
+        // Функция для проверки сохраненных уроков
+        function checkSavedLessons() {
+            const lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+            document.getElementById('output').innerHTML = `
+                <div class="text-blue-600">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    Найдено ${lessons.length} сохраненных уроков:
+                </div>
+                <pre class="mt-2 p-4 bg-gray-100 rounded text-sm overflow-auto">${JSON.stringify(lessons, null, 2)}</pre>
+            `;
+        }
+        
+        // Функция для очистки всех уроков
+        function clearAllLessons() {
+            localStorage.removeItem('frondex-lessons');
+            document.getElementById('lessons-container').innerHTML = '';
+            document.getElementById('output').innerHTML = `
+                <div class="text-red-600">
+                    <i class="fas fa-trash mr-2"></i>
+                    Все уроки удалены!
+                </div>
+            `;
+        }
+        
+        // Функция для обновления страницы
+        function reloadPage() {
+            window.location.reload();
+        }
+        
+        // Функция для добавления карточки урока
+        function addLessonCard(lessonData) {
+            const container = document.getElementById('lessons-container');
+            const lessonCard = document.createElement('div');
+            lessonCard.className = 'bg-white rounded-xl shadow-md overflow-hidden';
+            lessonCard.setAttribute('data-lesson-id', lessonData.id);
+            
+            lessonCard.innerHTML = `
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">${lessonData.category}</span>
+                        <div class="flex space-x-2">
+                            <button onclick="deleteLesson(${lessonData.id})" class="text-red-400 hover:text-red-600 transition-colors" title="Удалить урок">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2">${lessonData.title}</h3>
+                    <p class="text-gray-600 mb-4">${lessonData.description}</p>
+                    <div class="text-sm text-gray-500">
+                        <span>Обновлено: ${lessonData.date}</span>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(lessonCard);
+        }
+        
+        // Функция для удаления урока
+        function deleteLesson(lessonId) {
+            if (confirm('Вы уверены, что хотите удалить этот урок?')) {
+                let lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+                lessons = lessons.filter(l => l.id != lessonId);
+                localStorage.setItem('frondex-lessons', JSON.stringify(lessons));
+                
+                // Удаляем карточку со страницы
+                const lessonCard = document.querySelector(`[data-lesson-id="${lessonId}"]`);
+                if (lessonCard) {
+                    lessonCard.remove();
+                }
+                
+                document.getElementById('output').innerHTML = `
+                    <div class="text-red-600">
+                        <i class="fas fa-trash mr-2"></i>
+                        Урок удален!
+                    </div>
+                `;
+            }
+        }
+        
+        // Загружаем сохраненные уроки при загрузке страницы
+        function loadSavedLessons() {
+            const lessons = JSON.parse(localStorage.getItem('frondex-lessons') || '[]');
+            console.log('Загружаем сохраненные уроки:', lessons.length);
+            
+            lessons.forEach(lesson => {
+                addLessonCard(lesson);
+            });
+            
+            if (lessons.length > 0) {
+                document.getElementById('output').innerHTML = `
+                    <div class="text-green-600">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        Загружено ${lessons.length} сохраненных уроков!
+                    </div>
+                `;
+            }
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Страница загружена, загружаем сохраненные уроки...');
+            loadSavedLessons();
+        });
+    </script>
+</body>
+</html>
